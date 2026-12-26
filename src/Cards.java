@@ -18,7 +18,7 @@ public class Cards {
         return cardNum;
     }
     public void changeShown() {
-        isShown = true;
+        isShown = !isShown;
     }
     public String getStr() {
         if (isShown == false) {

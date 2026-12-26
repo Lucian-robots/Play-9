@@ -53,13 +53,14 @@ public class driver {
         int index = 0;
         for (int i = 0; i < 2; i++) {
             for (int z = 0; z < 4; z++) {
-                System.out.print(playerHand.get(index) +"("+index+")"+ "\t");
+                System.out.print(playerHand.get(index));
                 index++;
             }
             System.out.println();
             //index++;
         }
     }
+
     public static void flipCards() {
         Scanner scanner = new Scanner(System.in);
         
@@ -90,15 +91,18 @@ public class driver {
         //System.out.println("c1: " + c1 + "_");
         Cards cardSelected = new Cards(-1, true);
         int cardSelectedInt = -1;
-        
-        String[][] hand ={
-            {playerHand.get(0).getStr(), " ", playerHand.get(1).getStr(), " ", playerHand.get(2).getStr(), " ", playerHand.get(3).getStr()},
-            {"^"," "," "," "," "," "," "," ",},
-            {playerHand.get(4).getStr(), " ", playerHand.get(5).getStr(), " ", playerHand.get(6).getStr(), " ", playerHand.get(7).getStr()},
-            {" "," "," "," "," "," "," "," ",}
-        };
+
         String toMove = " ";
         while (cardsFlipped < cardsFlip) {
+            // make it here so it updates which card is flipped
+            String[][] hand ={
+            {playerHand.get(0).getStr(), " ", playerHand.get(1).getStr(), " ", playerHand.get(2).getStr(), " ", playerHand.get(3).getStr()},
+            {" "," "," "," "," "," "," "," ",},
+            {playerHand.get(4).getStr(), " ", playerHand.get(5).getStr(), " ", playerHand.get(6).getStr(), " ", playerHand.get(7).getStr()},
+            {" "," "," "," "," "," "," "," ",}
+            };
+
+            hand[currentY][currentX] = "^";
             for (int i = 0; i < 4; i++) {
                 for (int z = 0; z < 7; z++) {
                     System.out.print(hand[i][z]);
@@ -137,12 +141,30 @@ public class driver {
                 }
             }
             else if (toMove.equals("w")) {
-                // this code is wrong and i didnt like it anyways, going to fix it
-                cardSelectedInt = Integer.parseInt(hand[(currentY-1)][currentX]);
-                Cards blank = new Cards(cardSelectedInt, false);
-                cardSelected = playerHand.get(playerHand.indexOf(blank));
-                cardSelected.changeShown();
-                cardsFlipped++;    
+                int index = 0;
+                if (currentY == 1) {
+                    if (currentX == 0) {
+                        index = 0;
+                    }
+                    else {
+                        index = currentX / 2;
+                    }
+                }
+                else {
+                    // Y = 3
+                    // X is changed now xd
+                    if (currentX == 0) {
+                        index = 4;
+                    }
+                    else {
+                        index = (currentX / 2) + 4; 
+                    }
+                } // this needs fixed or sum
+                playerHand.get(index).changeShown(); 
+                //cardSelected = playerHand.get(index);
+                //cardSelected.changeShown();
+                System.out.println(RED+"Card Flipped: " + playerHand.get(index) + "\nINDEX: "+ index + ANSI_RESET );
+                cardsFlipped++;
             }
             else {
                 System.out.println(RED + "Invalid input" + ANSI_RESET);
@@ -151,7 +173,9 @@ public class driver {
         }
         //System.out.print("\033[H\033[2J"); System.out.flush();
         cardsFlipped++;
+        printHand();
     }
+    
 } 
 
 /*
