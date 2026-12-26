@@ -32,3 +32,5 @@ public class Cards {
         }
     }
 }
+// %28317qwe
+// Blue 9

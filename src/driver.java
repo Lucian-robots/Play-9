@@ -1,7 +1,15 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Scanner;
 
 public class driver {
+    public static final String ANSI_UNDERLINE = "\u001B[4m";
+    public static final String RED = "\u001B[31m";
+    public static final String GREEN = "\u001B[32m";
+    public static final String YELLOW = "\u001B[33m";
+    public static final String BLUE = "\u001B[34m";
+    public static final String ANSI_RESET = "\u001B[0m";
+
     public static ArrayList<Cards> deck = new ArrayList<>();
     public static ArrayList<Cards> playerHand = new ArrayList<>();
     public static ArrayList<Cards> comHand = new ArrayList<>();
@@ -15,6 +23,8 @@ public class driver {
         System.out.println("Player hand: " + playerHand);
         System.out.println("Com hand: " + comHand);
         printHand();
+        
+        flipCards();
     }
     /*
     Eight each of the number cards 0 through 12 (96 cards total)
@@ -23,12 +33,12 @@ public class driver {
     public static void makeDeck() {
         for (int i = 0; i < 8; i++) {
             for (int z = 0; z <= 12; z++) {
-                Cards c1 = new Cards(z, true);
+                Cards c1 = new Cards(z, false);
                 deck.add(c1);
             }
         }
         for (int i = 0; i < 4; i++) {
-            deck.add(new Cards(-5, true));
+            deck.add(new Cards(-5, false));
         }
         Collections.shuffle(deck);
     }
@@ -51,6 +61,76 @@ public class driver {
         }
     }
     public static void flipCards() {
+        Scanner scanner = new Scanner(System.in);
+        
         System.out.println("You can flip " + cardsFlip + " this turn");
+
+        System.out.println("Move the cursor with A and D to select cards");
+        String c1 = String.valueOf(playerHand.get(0).getNum());
+        String c2 = String.valueOf(playerHand.get(1).getNum());
+        String c3 = String.valueOf(playerHand.get(2).getNum());
+        String c4 = String.valueOf(playerHand.get(3).getNum());
+        String c5 = String.valueOf(playerHand.get(4).getNum());
+        String c6 = String.valueOf(playerHand.get(5).getNum());
+        String c7 = String.valueOf(playerHand.get(6).getNum());
+        String c8 = String.valueOf(playerHand.get(7).getNum());
+        int cardsFlipped = 0;
+        char prevChar = ' ';
+        //max X is 6
+        int currentX = 0;
+        // max y is 3
+        int currentY = 1;
+        System.out.println("c1: " + c1 + "_");
+        String[][] hand ={
+            {c1, " ", c2, " ", c3, " ", c4},
+            {"^"," "," "," "," "," "," "," ",},
+            {c5, " ", c6, " ", c7, " ", c8},
+            {" "," "," "," "," "," "," "," ",}
+        };
+        String toMove = " ";
+        while (cardsFlipped < cardsFlip) {
+            for (int i = 0; i < 4; i++) {
+                for (int z = 0; z < 6; z++) {
+                    System.out.print(hand[i][z]);
+                }
+                System.out.println();
+            }
+            System.out.print("move: ");
+            toMove = scanner.nextLine();
+            //toMove = scanner.nextLine();
+            System.out.println();
+            hand[currentY][currentX] = " ";
+            if (toMove.equals("d")) {
+                if (currentX == 6) {
+                    currentX = 0;
+                    currentY = 3;
+                }
+                else {
+                    currentX+=2;
+                }
+            }
+            else if (toMove.equals("a")) {
+                if (currentX == 0) {
+                    currentX = 6;
+                    currentY = 1;
+                }
+                else {
+                    currentX-=2;
+                }
+            }
+            else {
+                System.out.println(RED + "Invalid input" + ANSI_RESET);
+            }
+            hand[currentY][currentX] = "^";
+        }
+        //System.out.print("\033[H\033[2J"); System.out.flush();
+        cardsFlipped++;
     }
-}
+} 
+
+/*
+4, 8, 9, 0
+
+5, 9, 2, 12
+
+*/
