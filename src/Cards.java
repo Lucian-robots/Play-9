@@ -20,6 +20,14 @@ public class Cards {
     public void changeShown() {
         isShown = true;
     }
+    public String getStr() {
+        if (isShown == false) {
+            return "?";
+        }
+        else {
+            return String.valueOf(cardNum);
+        }
+    }
 
 
     @Override

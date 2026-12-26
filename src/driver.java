@@ -17,7 +17,7 @@ public class driver {
 
     public static void main(String[] args) {
         makeDeck();
-        deck.get(10).changeShown();
+        //deck.get(10).changeShown();
         System.out.println(deck+"\n\nSize: " + deck.size());
         makeHands();
         System.out.println("Player hand: " + playerHand);
@@ -65,7 +65,12 @@ public class driver {
         
         System.out.println("You can flip " + cardsFlip + " this turn");
 
-        System.out.println("Move the cursor with A and D to select cards");
+        System.out.println("Move the cursor with A and D to hover under cards and use W to select the card above the \"^\"");
+        // for 8, if the card is flipped over, then display the num, if not, display the ? i have NO clue how to do ts
+        // use the actual toString?
+        // make a getter with the char return type to print the ting
+        //nvm, i keep forgetting its a 2d array of Strings
+        /*
         String c1 = String.valueOf(playerHand.get(0).getNum());
         String c2 = String.valueOf(playerHand.get(1).getNum());
         String c3 = String.valueOf(playerHand.get(2).getNum());
@@ -74,23 +79,28 @@ public class driver {
         String c6 = String.valueOf(playerHand.get(5).getNum());
         String c7 = String.valueOf(playerHand.get(6).getNum());
         String c8 = String.valueOf(playerHand.get(7).getNum());
+        */
+
         int cardsFlipped = 0;
         char prevChar = ' ';
         //max X is 6
         int currentX = 0;
         // max y is 3
         int currentY = 1;
-        System.out.println("c1: " + c1 + "_");
+        //System.out.println("c1: " + c1 + "_");
+        Cards cardSelected = new Cards(-1, true);
+        int cardSelectedInt = -1;
+        
         String[][] hand ={
-            {c1, " ", c2, " ", c3, " ", c4},
+            {playerHand.get(0).getStr(), " ", playerHand.get(1).getStr(), " ", playerHand.get(2).getStr(), " ", playerHand.get(3).getStr()},
             {"^"," "," "," "," "," "," "," ",},
-            {c5, " ", c6, " ", c7, " ", c8},
+            {playerHand.get(4).getStr(), " ", playerHand.get(5).getStr(), " ", playerHand.get(6).getStr(), " ", playerHand.get(7).getStr()},
             {" "," "," "," "," "," "," "," ",}
         };
         String toMove = " ";
         while (cardsFlipped < cardsFlip) {
             for (int i = 0; i < 4; i++) {
-                for (int z = 0; z < 6; z++) {
+                for (int z = 0; z < 7; z++) {
                     System.out.print(hand[i][z]);
                 }
                 System.out.println();
@@ -101,22 +111,38 @@ public class driver {
             System.out.println();
             hand[currentY][currentX] = " ";
             if (toMove.equals("d")) {
-                if (currentX == 6) {
+                if (currentX == 6 && currentY == 1) {
                     currentX = 0;
                     currentY = 3;
+                }
+                else if (currentX == 6 && currentY == 3) {
+                    currentX = 0;
+                    currentY = 1;
                 }
                 else {
                     currentX+=2;
                 }
             }
             else if (toMove.equals("a")) {
-                if (currentX == 0) {
+                if (currentX == 0 && currentY == 3) {
                     currentX = 6;
                     currentY = 1;
+                }
+                else if (currentX == 0 && currentY == 1) {
+                    currentX = 6;
+                    currentY = 3;
                 }
                 else {
                     currentX-=2;
                 }
+            }
+            else if (toMove.equals("w")) {
+                // this code is wrong and i didnt like it anyways, going to fix it
+                cardSelectedInt = Integer.parseInt(hand[(currentY-1)][currentX]);
+                Cards blank = new Cards(cardSelectedInt, false);
+                cardSelected = playerHand.get(playerHand.indexOf(blank));
+                cardSelected.changeShown();
+                cardsFlipped++;    
             }
             else {
                 System.out.println(RED + "Invalid input" + ANSI_RESET);
