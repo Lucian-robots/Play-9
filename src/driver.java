@@ -11,11 +11,13 @@ public class driver {
     public static final String ANSI_RESET = "\u001B[0m";
 
     public static ArrayList<Cards> deck = new ArrayList<>();
+    public static ArrayList<Cards> discardPile = new ArrayList<>();
     public static ArrayList<Cards> playerHand = new ArrayList<>();
     public static ArrayList<Cards> comHand = new ArrayList<>();
     public static int cardsFlip = 2;
 
     public static void main(String[] args) {
+        /*
         makeDeck();
         //deck.get(10).changeShown();
         System.out.println(deck+"\n\nSize: " + deck.size());
@@ -25,6 +27,10 @@ public class driver {
         printHand();
         
         flipCards();
+        */
+        makeDeck();
+        makeHands();
+        gameDriver();
     }
     /*
     Eight each of the number cards 0 through 12 (96 cards total)
@@ -60,28 +66,12 @@ public class driver {
             //index++;
         }
     }
-
-    public static void flipCards() {
-        Scanner scanner = new Scanner(System.in);
-        
+    public static String[][] quick;
+    public static void flipCards(Cards card) {
+        Scanner scanner = new Scanner(System.in); 
         System.out.println("You can flip " + cardsFlip + " this turn");
-
         System.out.println("Move the cursor with A and D to hover under cards and use W to select the card above the \"^\"");
-        // for 8, if the card is flipped over, then display the num, if not, display the ? i have NO clue how to do ts
-        // use the actual toString?
-        // make a getter with the char return type to print the ting
-        //nvm, i keep forgetting its a 2d array of Strings
-        /*
-        String c1 = String.valueOf(playerHand.get(0).getNum());
-        String c2 = String.valueOf(playerHand.get(1).getNum());
-        String c3 = String.valueOf(playerHand.get(2).getNum());
-        String c4 = String.valueOf(playerHand.get(3).getNum());
-        String c5 = String.valueOf(playerHand.get(4).getNum());
-        String c6 = String.valueOf(playerHand.get(5).getNum());
-        String c7 = String.valueOf(playerHand.get(6).getNum());
-        String c8 = String.valueOf(playerHand.get(7).getNum());
-        */
-
+        
         int cardsFlipped = 0;
         char prevChar = ' ';
         //max X is 6
@@ -93,7 +83,88 @@ public class driver {
         int cardSelectedInt = -1;
 
         String toMove = " ";
-        while (cardsFlipped < cardsFlip) {
+        if (card.getNum() > -6) {
+            System.out.println("Press \"w\" to select the card you want to replace with " + card);
+            while (cardsFlipped < cardsFlip) {
+                // make it here so it updates which card is flipped
+                String[][] hand ={
+                {playerHand.get(0).getStr(), " ", playerHand.get(1).getStr(), " ", playerHand.get(2).getStr(), " ", playerHand.get(3).getStr()},
+                {" "," "," "," "," "," "," "," ",},
+                {playerHand.get(4).getStr(), " ", playerHand.get(5).getStr(), " ", playerHand.get(6).getStr(), " ", playerHand.get(7).getStr()},
+                {" "," "," "," "," "," "," "," ",}
+                };
+                quick = hand;
+
+                hand[currentY][currentX] = "^";
+                for (int i = 0; i < 4; i++) {
+                    for (int z = 0; z < 7; z++) {
+                        System.out.print(hand[i][z]);
+                    }
+                    System.out.println();
+                }
+                System.out.print("move: ");
+                toMove = scanner.nextLine();
+                //toMove = scanner.nextLine();
+                System.out.println();
+                hand[currentY][currentX] = " ";
+                if (toMove.equals("d")) {
+                    if (currentX == 6 && currentY == 1) {
+                        currentX = 0;
+                        currentY = 3;
+                    }
+                    else if (currentX == 6 && currentY == 3) {
+                        currentX = 0;
+                        currentY = 1;
+                    }
+                    else {
+                        currentX+=2;
+                    }
+                }
+                else if (toMove.equals("a")) {
+                    if (currentX == 0 && currentY == 3) {
+                        currentX = 6;
+                        currentY = 1;
+                    }
+                    else if (currentX == 0 && currentY == 1) {
+                        currentX = 6;
+                        currentY = 3;
+                    }
+                    else {
+                        currentX-=2;
+                    }
+                }
+                else if (toMove.equals("w")) {
+                    int index = 0;
+                    if (currentY == 1) {
+                        if (currentX == 0) {
+                            index = 0;
+                        }
+                        else {
+                            index = currentX / 2;
+                        }
+                    }
+                    else {
+                        // Y = 3
+                        // X is changed now xd
+                        if (currentX == 0) {
+                            index = 4;
+                        }
+                        else {
+                            index = (currentX / 2) + 4; 
+                        }
+                    } // this needs fixed or sum
+                    
+                    System.out.println(RED+"Card replaced: " + ANSI_RESET ); 
+                    cardsFlipped++;
+                }
+                else {
+                    System.out.println(RED + "Invalid input" + ANSI_RESET);
+                }
+                hand[currentY][currentX] = "^";
+            }
+        }
+        else {
+            while (cardsFlipped < cardsFlip) {
             // make it here so it updates which card is flipped
             String[][] hand ={
             {playerHand.get(0).getStr(), " ", playerHand.get(1).getStr(), " ", playerHand.get(2).getStr(), " ", playerHand.get(3).getStr()},
@@ -101,6 +172,7 @@ public class driver {
             {playerHand.get(4).getStr(), " ", playerHand.get(5).getStr(), " ", playerHand.get(6).getStr(), " ", playerHand.get(7).getStr()},
             {" "," "," "," "," "," "," "," ",}
             };
+            quick = hand;
 
             hand[currentY][currentX] = "^";
             for (int i = 0; i < 4; i++) {
@@ -160,8 +232,8 @@ public class driver {
                         index = (currentX / 2) + 4; 
                     }
                 } // this needs fixed or sum
-                playerHand.get(index).changeShown(); 
-                //cardSelected = playerHand.get(index);
+                playerHand.get(index).changeShown();
+                //cardSelected = playerHand.get(index); 
                 //cardSelected.changeShown();
                 System.out.println(RED+"Card Flipped: " + playerHand.get(index) + "\nINDEX: "+ index + ANSI_RESET );
                 cardsFlipped++;
@@ -171,11 +243,65 @@ public class driver {
             }
             hand[currentY][currentX] = "^";
         }
+        }   
         //System.out.print("\033[H\033[2J"); System.out.flush();
         cardsFlipped++;
         printHand();
     }
-    
+    public static void drawCard(String player) {
+        if (player.equals("player")) {
+            playerHand.add(deck.remove(0));
+        }
+        else {
+            comHand.add(deck.remove(0));
+        }
+    }
+    // now i need to make hand detection, computer player, and point adding method / also gameDriver
+    public static void gameDriver() {
+        discardPile.add(deck.remove(0));
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("Welcome to Play 9, enter 1. for rules or 2. to play!");
+        int choice = scanner.nextInt();
+        if (choice == 1) {
+            System.out.println("These are the rules: https://officialgamerules.org/game-rules/play-nine-the-card-game-of-golf-rules/");
+        }
+        else if (choice == 2) {
+            boolean PisOut = false;
+            boolean CisOut = false;
+            while (PisOut == false || CisOut == false) {
+                System.out.println("1. Draw top card, 2. Draw from discard pile, 3. ");
+                int draw = scanner.nextInt();
+                if (draw == 1) {
+                    drawCard("player");
+                }
+                else if (draw == 2) {
+                    playerHand.add(discardPile.remove(0));
+                }
+                printHand();
+                // print the card they got and either keep it or discard it 
+                // idk sum ting here
+                System.out.println("Do you want to keep the card: " + playerHand.get(playerHand.size()-1) + "1. Keep it, 2. discard it");
+                int quick = scanner.nextInt();
+                if (quick == 1) {
+                    System.out.println("You have to replace it with a new card");
+
+                }
+                else if (quick == 2) {
+
+                }
+                else {
+                    System.out.println("Invalid input so ima js make you discard it");
+                }
+            }
+        }
+        else {
+            System.out.println("Invalid input!");
+            gameDriver();
+        }
+    }
+    public static void detectHand() {
+
+    }
 } 
 
 /*

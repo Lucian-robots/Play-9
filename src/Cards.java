@@ -17,6 +17,9 @@ public class Cards {
     public int getNum() {
         return cardNum;
     }
+    public boolean checkShown() {
+        return isShown;
+    }
     public void changeShown() {
         isShown = !isShown;
     }
