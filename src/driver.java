@@ -29,7 +29,7 @@ public class driver {
         flipCards();
         */
         makeDeck();
-        makeHands();
+        makeHands(); 
         gameDriver();
     }
     /*
@@ -39,12 +39,12 @@ public class driver {
     public static void makeDeck() {
         for (int i = 0; i < 8; i++) {
             for (int z = 0; z <= 12; z++) {
-                Cards c1 = new Cards(z, false);
+                Cards c1 = new Cards(z, true);
                 deck.add(c1);
             }
         }
         for (int i = 0; i < 4; i++) {
-            deck.add(new Cards(-5, false));
+            deck.add(new Cards(-5, true));
         }
         Collections.shuffle(deck);
     }
@@ -53,13 +53,14 @@ public class driver {
         for (int i = 0; i < 8; i++) {
             comHand.add(deck.remove(i));
             playerHand.add(deck.remove(i));
+            playerHand.get(playerHand.size()-1).changeShown();
         }
     }
     public static void printHand() {
         int index = 0;
         for (int i = 0; i < 2; i++) {
             for (int z = 0; z < 4; z++) {
-                System.out.print(playerHand.get(index));
+                System.out.print(playerHand.get(index) + "  ");
                 index++;
             }
             System.out.println();
@@ -86,6 +87,7 @@ public class driver {
         if (card.getNum() > -6) {
             System.out.println("Press \"w\" to select the card you want to replace with " + card);
             while (cardsFlipped < cardsFlip) {
+                cardsFlip = 1;
                 // make it here so it updates which card is flipped
                 String[][] hand ={
                 {playerHand.get(0).getStr(), " ", playerHand.get(1).getStr(), " ", playerHand.get(2).getStr(), " ", playerHand.get(3).getStr()},
@@ -93,7 +95,6 @@ public class driver {
                 {playerHand.get(4).getStr(), " ", playerHand.get(5).getStr(), " ", playerHand.get(6).getStr(), " ", playerHand.get(7).getStr()},
                 {" "," "," "," "," "," "," "," ",}
                 };
-                quick = hand;
 
                 hand[currentY][currentX] = "^";
                 for (int i = 0; i < 4; i++) {
@@ -153,14 +154,18 @@ public class driver {
                             index = (currentX / 2) + 4; 
                         }
                     } // this needs fixed or sum
-                    
-                    System.out.println(RED+"Card replaced: " + ANSI_RESET ); 
+                    playerHand.get(index).changeShown();
+                    System.out.println(RED+"Card replaced: " + playerHand.get(index) + ANSI_RESET ); 
+                    hand[currentY-1][currentX] = card.getStr();
+                    playerHand.remove(index);
+                    playerHand.add(index, card);
                     cardsFlipped++;
                 }
                 else {
                     System.out.println(RED + "Invalid input" + ANSI_RESET);
                 }
                 hand[currentY][currentX] = "^";
+                quick = hand;
             }
         }
         else {
@@ -242,6 +247,7 @@ public class driver {
                 System.out.println(RED + "Invalid input" + ANSI_RESET);
             }
             hand[currentY][currentX] = "^";
+            quick = hand;
         }
         }   
         //System.out.print("\033[H\033[2J"); System.out.flush();
@@ -256,9 +262,11 @@ public class driver {
             comHand.add(deck.remove(0));
         }
     }
+
     // now i need to make hand detection, computer player, and point adding method / also gameDriver
     public static void gameDriver() {
         discardPile.add(deck.remove(0));
+        Cards drawnCard = new Cards(-1, false);
         Scanner scanner = new Scanner(System.in);
         System.out.println("Welcome to Play 9, enter 1. for rules or 2. to play!");
         int choice = scanner.nextInt();
@@ -266,31 +274,39 @@ public class driver {
             System.out.println("These are the rules: https://officialgamerules.org/game-rules/play-nine-the-card-game-of-golf-rules/");
         }
         else if (choice == 2) {
+            System.out.println("At the beginning you have to flip 2 cards! ");
+            flipCards(new Cards(-10, false));
             boolean PisOut = false;
             boolean CisOut = false;
             while (PisOut == false || CisOut == false) {
-                System.out.println("1. Draw top card, 2. Draw from discard pile, 3. ");
+                System.out.println("1. Draw top card, 2. Draw from discard pile, 3. Check hand");
                 int draw = scanner.nextInt();
                 if (draw == 1) {
-                    drawCard("player");
+                    //drawCard("player");
+                    drawnCard = deck.remove(0);
                 }
                 else if (draw == 2) {
-                    playerHand.add(discardPile.remove(0));
+                    //playerHand.add(discardPile.remove(0));
+                    drawnCard = discardPile.remove(0);
+                }
+                else if (draw == 3) {
+                    detectHand();
                 }
                 printHand();
                 // print the card they got and either keep it or discard it 
                 // idk sum ting here
-                System.out.println("Do you want to keep the card: " + playerHand.get(playerHand.size()-1) + "1. Keep it, 2. discard it");
+                System.out.println("Do you want to keep the card: " + drawnCard + "?\t1. Keep it, 2. discard it");
                 int quick = scanner.nextInt();
                 if (quick == 1) {
                     System.out.println("You have to replace it with a new card");
-
+                    flipCards(drawnCard);
                 }
                 else if (quick == 2) {
-
+                    discardPile.add(drawnCard);
                 }
                 else {
                     System.out.println("Invalid input so ima js make you discard it");
+                    discardPile.add(drawnCard);
                 }
             }
         }
@@ -300,7 +316,25 @@ public class driver {
         }
     }
     public static void detectHand() {
-
+        for (int i = 0; i < 4; i++) {
+            for (int x = 0; x < 7; x++) {
+                System.out.print(quick[i][x] + " ");
+            }
+            System.out.println();
+        }
+        // ts is easy, just check the top and bottom of each x index and check if they equal eachother and add it to an array of points
+        for (int i = 0; i < playerHand.size(); i++) {
+            String c1;
+            String c2;
+            int currentX = 0;
+            c1 = quick[0][currentX];
+            c2 = quick[2][currentX];
+            for (int i = 0; i < 4; i++) {
+                if (c1.equals(c2)) {
+                    
+                }
+            }
+        }
     }
 } 
 
