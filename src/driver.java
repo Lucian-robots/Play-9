@@ -15,6 +15,9 @@ public class driver {
     public static ArrayList<Cards> playerHand = new ArrayList<>();
     public static ArrayList<Cards> comHand = new ArrayList<>();
     public static int cardsFlip = 2;
+    public static int playerTotal = 0;
+    public static int computerTotal = 0;
+    
 
     public static void main(String[] args) {
         /*
@@ -315,6 +318,11 @@ public class driver {
             gameDriver();
         }
     }
+    // to add up later
+    public static ArrayList<Integer> sum = new ArrayList<>();
+    // to check for pairs of pairs
+    public static ArrayList<Integer> sumToCheck = new ArrayList<>();
+    // detect hand 
     public static void detectHand() {
         for (int i = 0; i < 4; i++) {
             for (int x = 0; x < 7; x++) {
@@ -322,19 +330,54 @@ public class driver {
             }
             System.out.println();
         }
-        // ts is easy, just check the top and bottom of each x index and check if they equal eachother and add it to an array of points
-        for (int i = 0; i < playerHand.size(); i++) {
-            String c1;
-            String c2;
-            int currentX = 0;
-            c1 = quick[0][currentX];
-            c2 = quick[2][currentX];
-            for (int i = 0; i < 4; i++) {
-                if (c1.equals(c2)) {
-                    
-                }
+        // ts is easy, just check the top and bottom of each x index and check if they equal eachother and add it to an array of points  
+        String c1;
+        String c2;
+        int player = 0;
+        int currentX = 0;
+        boolean isTrue;
+        c1 = quick[0][currentX];
+        c2 = quick[2][currentX];
+        for (int z = 0; z < 4; z++) {
+            if (c1.equals(c2)) {
+                sumToCheck.add(Integer.parseInt(c1));
+            } // add the int to add up later
+            else {
+                sum.add(Integer.parseInt(c1));
             }
         }
+        for (int i = 0; i < sum.size(); i++) {
+            player+=sum.get(i);
+        }
+        playerTotal+=player;
+        
+    }
+    // computer player stuff here
+    public static void computerDriver() {
+        System.out.println("Computer turn");
+        // if (the computer has more than one of each card) {}
+
+    }
+    public static void comDetectHand() {
+        // detect the computers hand, need to make the printComHand() and make the 2d array
+    }
+    public static String[][] comArray;
+    public static void comArray() {
+        /*
+        for (int i = 0; i < 2; i++) {
+            for (int p = 0; p < 4; p++) {
+                comArray[i][p] = 0;
+            }
+        }
+        */
+        String[][] compArray ={
+            {comHand.get(0).getStr(), " ", comHand.get(1).getStr(), " ", comHand.get(2).getStr(), " ", comHand.get(3).getStr()},
+            {comHand.get(4).getStr(), " ", comHand.get(5).getStr(), " ", comHand.get(6).getStr(), " ", comHand.get(7).getStr()},
+        };
+        comArray = compArray;
+        // now we need to detect the cards they have and if they have that card then pick it and put it in the right place. 
+        
+
     }
 } 
 
