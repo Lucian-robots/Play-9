@@ -399,15 +399,22 @@ public class driver {
     }
     // choosing where to put in the array
     public static void keepCardCom(Cards card) {
-        // need to do comArray(); every time we go to change the comArray 
+        int cardNum = card.getNum();
+        Cards cardBlank = card;
+        // use this later ^
+
+        // need to do comArray(); every time we go to change the comArray
         comArray();
         for (int i = 0; i < 7; i+=2) {
             for (int p = 0; p < 2; p++) {
                 if (p == 0) {
                     card.showTrue();
                     if (comArray[p][i].equals(card.getStr()) && !(comArray[p][i].equals(comArray[p+1][i]))) {
+                        comHand.remove(i);
+                        comHand.add((i/2), cardBlank);
                         comArray[p][i] = card.getStr();
-                        break;
+                        card = new Cards(-1, false);
+                        break; 
                     }
                     else {
                         // keep going or sum
@@ -417,6 +424,9 @@ public class driver {
                 else {
                     if (comArray[p][i].equals(card.getStr()) && !(comArray[p][i].equals(comArray[p-1][i]))) {
                         comArray[p][i] = card.getStr();
+                        comHand.remove(i);
+                        comHand.add((i/2)+4, cardBlank);
+                        card = new Cards(-1, false);
                         break;
                     }
                     else {
@@ -425,7 +435,31 @@ public class driver {
                 }
             }
         }
+        // so now that the cards value was changed to -1, check if it was (if it found a match and was placed somwhere else) 
+        if (card.getNum() == -1) {
+            if (cardNum < 6) {
+                // find a card that doesn't have a match and is over 6 and then replace it with this card
+                for (int i = 0; i < 7; i+=2) {
+                    for (int g = 0; g < 2; g++) {
+                        if (Integer.parseInt(comArray[g][i]) > 6) {
+                            if (comArray[g][i].equals(comArray[g][(-1*(i+1))])) {
+                                // literraly don't do anything
+                            }
+                            else {
+                                // make it the new
+                                comArray[g][i] = card.getStr();
+                            }
+                        }
+                    }
+                }
+            }
+            else {
+                // discard the card
+            }
+        }
     }
+    
+    
     /*
     public static void comIndexArray() {
         for (int i = 0; i < comHand.size(); i++) {
