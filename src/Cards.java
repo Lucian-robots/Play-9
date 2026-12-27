@@ -23,6 +23,9 @@ public class Cards {
     public void changeShown() {
         isShown = !isShown;
     }
+    public void showTrue() {
+        isShown = true;
+    }
     public String getStr() {
         if (isShown == false) {
             return "?";

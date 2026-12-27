@@ -36,7 +36,7 @@ public class driver {
         gameDriver();
     }
     /*
-    Eight each of the number cards 0 through 12 (96 cards total)
+    Eight each of the number cards 0 through 12 (96 cards total) 
     Four Hole-in-One cards, worth −5 each
     */
     public static void makeDeck() {
@@ -352,32 +352,86 @@ public class driver {
         playerTotal+=player;
         
     }
+
+
     // computer player stuff here
     public static void computerDriver() {
         System.out.println("Computer turn");
         // if (the computer has more than one of each card) {}
-
+        Cards c1 = new Cards(-1, true);
+        c1 = discardPile.get(0);
+        
+        if (findCardC("tf", c1.getNum()) == 1) {
+            // keep the card
+        }
+        else {
+            // draw from draw pile and check if it equals anything in the hand
+            c1 = deck.get(0);
+            if (findCardC("tf", c1.getNum()) == 1) {
+                // keep it
+            }
+            else {
+                //if the card is below 5, keep it
+                if (c1.getNum() < 5) {
+                    // replace it with a card
+                }
+                else {
+                    // discard it
+                    discardPile.add(c1);
+                }
+            }
+        }
     }
+
+
     public static void comDetectHand() {
-        // detect the computers hand, need to make the printComHand() and make the 2d array
+        // detect the computers hand, need to make the printComHand() and make the 2d array 
     }
     public static String[][] comArray;
     public static void comArray() {
-        /*
-        for (int i = 0; i < 2; i++) {
-            for (int p = 0; p < 4; p++) {
-                comArray[i][p] = 0;
-            }
-        }
-        */
         String[][] compArray ={
             {comHand.get(0).getStr(), " ", comHand.get(1).getStr(), " ", comHand.get(2).getStr(), " ", comHand.get(3).getStr()},
             {comHand.get(4).getStr(), " ", comHand.get(5).getStr(), " ", comHand.get(6).getStr(), " ", comHand.get(7).getStr()},
         };
         comArray = compArray;
-        // now we need to detect the cards they have and if they have that card then pick it and put it in the right place. 
-        
+        // now we need to detect the cards they have and if they have that card then pick it and put it in the right place.
 
+    }
+    public static void keepCardCom(Cards card) {
+        for (int i = 0; i < 7; i+=2) {
+            for (int p = 0; p < 2; p++) {
+                card.showTrue(); 
+                if (comArray[i][p].equals(card.getStr()) ) {
+
+                }
+            }
+        }
+    }
+    /*
+    public static void comIndexArray() {
+        for (int i = 0; i < comHand.size(); i++) {
+            //
+        }
+    }
+    */
+    // 1 = true, 0 = false, any other for index is just the index
+    public static int findCardC(String input, int num) {
+        if (input.equals("tf")) {
+            for (int i = 0; i < comHand.size(); i++) {
+                if (comHand.get(i).getNum() == num) {
+                    return 1;
+                }
+            }
+            return 0; 
+        }
+        else {
+            for (int i = 0; i < comHand.size(); i++) {
+                if (comHand.get(i).getNum() == num) {
+                    return i;
+                }
+            }
+            return -1;
+        }
     }
 } 
 
