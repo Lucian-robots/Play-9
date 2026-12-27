@@ -397,12 +397,31 @@ public class driver {
         // now we need to detect the cards they have and if they have that card then pick it and put it in the right place.
 
     }
+    // choosing where to put in the array
     public static void keepCardCom(Cards card) {
+        // need to do comArray(); every time we go to change the comArray 
+        comArray();
         for (int i = 0; i < 7; i+=2) {
             for (int p = 0; p < 2; p++) {
-                card.showTrue(); 
-                if (comArray[i][p].equals(card.getStr()) ) {
-
+                if (p == 0) {
+                    card.showTrue();
+                    if (comArray[p][i].equals(card.getStr()) && !(comArray[p][i].equals(comArray[p+1][i]))) {
+                        comArray[p][i] = card.getStr();
+                        break;
+                    }
+                    else {
+                        // keep going or sum
+                    }
+                }
+                // need to check if p is 0 or 1 to compare the correct things
+                else {
+                    if (comArray[p][i].equals(card.getStr()) && !(comArray[p][i].equals(comArray[p-1][i]))) {
+                        comArray[p][i] = card.getStr();
+                        break;
+                    }
+                    else {
+                        //keep checking
+                    }
                 }
             }
         }
