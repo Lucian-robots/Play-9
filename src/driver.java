@@ -20,25 +20,10 @@ public class driver {
     
 
     public static void main(String[] args) {
-        /*
-        makeDeck();
-        //deck.get(10).changeShown();
-        System.out.println(deck+"\n\nSize: " + deck.size());
-        makeHands();
-        System.out.println("Player hand: " + playerHand);
-        System.out.println("Com hand: " + comHand);
-        printHand();
-        
-        flipCards();
-        */
         makeDeck();
         makeHands(); 
         gameDriver();
     }
-    /*
-    Eight each of the number cards 0 through 12 (96 cards total) 
-    Four Hole-in-One cards, worth −5 each
-    */
     public static void makeDeck() {
         for (int i = 0; i < 8; i++) {
             for (int z = 0; z <= 12; z++) {
@@ -265,7 +250,6 @@ public class driver {
             comHand.add(deck.remove(0));
         }
     }
-
     // now i need to make hand detection, computer player, and point adding method / also gameDriver
     public static void gameDriver() {
         discardPile.add(deck.remove(0));
@@ -285,11 +269,9 @@ public class driver {
                 System.out.println("1. Draw top card, 2. Draw from discard pile, 3. Check hand");
                 int draw = scanner.nextInt();
                 if (draw == 1) {
-                    //drawCard("player");
                     drawnCard = deck.remove(0);
                 }
                 else if (draw == 2) {
-                    //playerHand.add(discardPile.remove(0));
                     drawnCard = discardPile.remove(0);
                 }
                 else if (draw == 3) {
@@ -297,20 +279,22 @@ public class driver {
                 }
                 printHand();
                 // print the card they got and either keep it or discard it 
-                // idk sum ting here
                 System.out.println("Do you want to keep the card: " + drawnCard + "?\t1. Keep it, 2. discard it");
                 int quick = scanner.nextInt();
                 if (quick == 1) {
                     System.out.println("You have to replace it with a new card");
                     flipCards(drawnCard);
+                    // replace a previous card with a new card
                 }
                 else if (quick == 2) {
                     discardPile.add(drawnCard);
+                    flipCards(new Cards(-100000, true));
                 }
                 else {
                     System.out.println("Invalid input so ima js make you discard it");
                     discardPile.add(drawnCard);
                 }
+                computerDriver();
             }
         }
         else {
@@ -357,45 +341,72 @@ public class driver {
     // computer player stuff here
     public static void computerDriver() {
         System.out.println("Computer turn");
-        // if (the computer has more than one of each card) {}
         Cards c1 = new Cards(-1, true);
+        // get the top card and then get it or sum
         c1 = discardPile.get(0);
-        
         if (findCardC("tf", c1.getNum()) == 1) {
-            // keep the card
+            keepCardCom(c1);
         }
         else {
             // draw from draw pile and check if it equals anything in the hand
             c1 = deck.get(0);
             if (findCardC("tf", c1.getNum()) == 1) {
                 // keep it
+                keepCardCom(c1);
             }
             else {
                 //if the card is below 5, keep it
-                if (c1.getNum() < 5) {
-                    // replace it with a card
-                }
+                if (c1.getNum() < 13) {
+                    keepCardCom(c1);
+                } // add it back to the discard pile
                 else {
-                    // discard it
-                    discardPile.add(c1);
+                    // discard the card
+                    discardPile.add(c1);       
                 }
             }
         }
     }
 
-
+    public static ArrayList<Integer> addCom = new ArrayList<>();
     public static void comDetectHand() {
-        // detect the computers hand, need to make the printComHand() and make the 2d array 
+        for (int i = 0; i < 7; i++) {
+            for (int z = 0; z < 2; z++) {
+                if (z == 0) {
+                    if (comArray[z][i].equals(comArray[z][i+1])) {
+                        // nothing
+                    }
+                    else {
+                        addCom.add(Integer.parseInt(comArray[z][i]));
+                    }
+                }
+                else {
+                    if (comArray[z][i].equals(comArray[z][i-1])) {
+                        // nothing
+                    }
+                    else {
+                        addCom.add(Integer.parseInt(comArray[z][i]));
+                    }
+                }
+            }
+        }
     }
     public static String[][] comArray;
     public static void comArray() {
+        // update the comArray each time this plays
         String[][] compArray ={
             {comHand.get(0).getStr(), " ", comHand.get(1).getStr(), " ", comHand.get(2).getStr(), " ", comHand.get(3).getStr()},
             {comHand.get(4).getStr(), " ", comHand.get(5).getStr(), " ", comHand.get(6).getStr(), " ", comHand.get(7).getStr()},
         };
         comArray = compArray;
-        // now we need to detect the cards they have and if they have that card then pick it and put it in the right place.
-
+    }
+    public static void randFlip() {
+        int index = (int)(Math.random()*6);
+        int y = 0;
+        if (index >= 4) {
+            y++;
+        }
+        comHand.get(index).showTrue();
+        
     }
     // choosing where to put in the array
     public static void keepCardCom(Cards card) {
@@ -413,11 +424,8 @@ public class driver {
                         comHand.remove(i);
                         comHand.add((i/2), cardBlank);
                         comArray[p][i] = card.getStr();
-                        card = new Cards(-1, false);
+                        card = new Cards(-1, false); 
                         break; 
-                    }
-                    else {
-                        // keep going or sum
                     }
                 }
                 // need to check if p is 0 or 1 to compare the correct things
@@ -442,7 +450,7 @@ public class driver {
                 for (int i = 0; i < 7; i+=2) {
                     for (int g = 0; g < 2; g++) {
                         if (Integer.parseInt(comArray[g][i]) > 6) {
-                            if (comArray[g][i].equals(comArray[g][(-1*(i+1))])) {
+                            if (comArray[g][i].equals(comArray[g][(-1*i)+1])) {
                                 // literraly don't do anything
                             }
                             else {
@@ -454,19 +462,11 @@ public class driver {
                 }
             }
             else {
-                // discard the card
+                discardPile.add(cardBlank);
             }
         }
     }
-    
-    
-    /*
-    public static void comIndexArray() {
-        for (int i = 0; i < comHand.size(); i++) {
-            //
-        }
-    }
-    */
+
     // 1 = true, 0 = false, any other for index is just the index
     public static int findCardC(String input, int num) {
         if (input.equals("tf")) {
